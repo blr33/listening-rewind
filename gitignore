@@ -1,0 +1,14 @@
+# Personal listening data: never commit these
+spotify_data.json
+*spotify_data*.json
+Streaming_History*.json
+StreamingHistory*.json
+my_spotify_data/
+Spotify Extended Streaming History/
+Spotify Account Data/
+
+# Python and system files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
