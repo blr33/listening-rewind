@@ -80,6 +80,7 @@ What happens next:
 | Option | What it does |
 |---|---|
 | `--no-musicbrainz` | Skips the genre lookups. Much faster, but the taste map and genre views will be mostly empty. |
+| `--mb-max all` | Looks up genres for every artist, not just your 600 most-liked. Takes about a second per artist. |
 | `--history "path/to/folder"` | Also looks up genres for the artists in your full streaming-history export (see Step 5). |
 
 You can also set the `SPOTIFY_CLIENT_ID` environment variable instead of typing the ID each time.
@@ -99,7 +100,7 @@ Either:
 
   then go to [http://localhost:8000](http://localhost:8000).
 
-Then drag `spotify_data.json` onto the drop area, or click it to choose the file.
+Then drag `spotify_data.json` onto the drop area, or click it to choose the file. You can also drop a genre-fixes file (format `listening-rewind-genres/1`) alongside it to assign genres to artists MusicBrainz couldn't tag; any genre can also be changed by hand on the page.
 
 To look around before setting anything up, click **Preview with made-up data**, or drop in `example_spotify_data.json` from this repository. That file is small, made-up data in exactly the format the script produces, so it also shows what your own `spotify_data.json` will contain.
 
