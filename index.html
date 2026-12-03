@@ -135,9 +135,13 @@ ol.top .n{grid-column:3;grid-row:1/span 2;align-self:center;font-variant-numeric
 .mapside ol.top li{padding:.4em 0}.mapside ol.top li::before{font-size:18px}.mapside h3{margin:.9em 0 .3em;font-size:15px}
 .mix{display:grid;gap:4px}.mix button{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:34px;padding:4px 8px;border:1.5px solid transparent;border-radius:8px;background:rgba(251,238,233,.06);color:inherit;font:13px "Work Sans",sans-serif;text-align:left;cursor:pointer;overflow:hidden}
 .mix button[aria-pressed=true]{border-color:#fbeee9}.mix i{width:12px;height:12px;border-radius:3px}.mix span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mix b{font-variant-numeric:tabular-nums}.mix em{position:absolute;left:0;bottom:0;height:3px}
+.gsel{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.gsel select{min-height:36px;border-radius:18px;border:1.5px solid currentColor;background:transparent;color:inherit;padding:0 10px;font:14px "Work Sans",sans-serif;max-width:100%}.gsel option{color:#22090f;background:#fff}
 .findin{flex:1 1 260px;max-width:420px;min-height:44px;border-radius:22px;border:2px solid #fbeee9;background:transparent;color:inherit;padding:0 16px;font:16px "Work Sans",sans-serif}
 .mcard{margin:10px 0 6px}.mcard h3{font-size:14px;margin:.8em 0 .3em}.mcard h4{font-size:13px;margin:.7em 0 .2em}.mapsongs{max-height:240px;overflow:auto}.mscroll{max-height:340px;overflow:auto;padding-right:6px}.mcard details{margin-top:8px}.mcard .exsongs li{font-size:13px}
 .mapcol{display:grid;gap:10px;align-content:start}
+.zoomctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}.zoomctl button{min-width:40px;min-height:40px;border-radius:20px;border:0;background:rgba(251,238,233,.92);color:#22090f;font:700 16px "Work Sans",sans-serif;cursor:pointer;padding:0 12px}
+.zoomhint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(23,8,16,.85);color:#fbeee9;padding:6px 12px;border-radius:12px;font-size:13px;pointer-events:none}
+#mapCv{touch-action:pan-y}
 .mapside{max-height:calc(clamp(380px,64vh,660px) + 110px);overflow:auto;padding-right:6px}@media(max-width:900px){.mapside{max-height:none;overflow:visible}}.stripwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .strip{position:relative;height:100px}.strip canvas{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:none;border-radius:10px;background:rgba(0,0,0,.18)}
 @media(max-width:900px){.mapgrid{grid-template-columns:1fr}.mapfig{height:clamp(340px,56vh,520px)}}
@@ -215,14 +219,14 @@ footer{padding:28px max(5vw,16px);font-size:14px;opacity:.8}
     <div class="row"><input id="mapFind" class="findin" list="mapNames" placeholder="Find an artist on the map" aria-label="Find an artist on the map" autocomplete="off"><datalist id="mapNames"></datalist><span class="note" id="mapFindNote"></span></div>
     <div class="mapgrid">
       <div class="mapcol">
-        <div class="mapfig" id="mapFig"><canvas id="mapCv"></canvas><div class="tip" id="tip" hidden></div><div class="mapmsg" id="mapMsg"></div></div>
+        <div class="mapfig" id="mapFig"><canvas id="mapCv"></canvas><div class="tip" id="tip" hidden></div><div class="mapmsg" id="mapMsg"></div><div class="zoomctl"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zReset">Reset</button></div><div class="zoomhint" id="zoomHint" hidden>Pinch, or hold Ctrl (⌘ on a Mac) and scroll, to zoom</div></div>
         <div class="stripwrap"><button class="btn" id="play" type="button">Play</button><div class="strip"><canvas id="stripCv" tabindex="0" aria-label="Timeline. Drag, or use the left and right arrow keys, to move through time."></canvas></div></div>
       </div>
       <aside class="mapside" id="mapSide" aria-live="polite"></aside>
     </div>
-    <p class="note">Drag along the timeline to travel through time. Click anywhere in a cluster (or its name in the mix on the right) to open it and list everyone in it; click a dot or an artist's name to follow them. Dots grow with how many songs by an artist you liked around that month (play counts only appear once you load your full streaming history), and a ripple marks the month you first liked them. The bar under each cluster name shows its share right now; the white trail is your centre of taste over the past 20 months.</p>
+    <p class="note">Drag along the timeline to travel through time. Zoom with a pinch, Ctrl/⌘ + scroll, or the + and − buttons, and drag the map to pan. Click anywhere in a genre region (or its name in the mix on the right) to open it and list everyone in it; click a dot or an artist's name to follow them. Dots grow with how many songs by an artist you liked around that month (play counts only appear once you load your full streaming history), and a ripple marks the month you first liked them. The bar under each genre name shows its share right now.</p>
     <div class="row" id="tagRow" hidden><button class="btn" id="tagBtn" type="button"></button><span class="note" id="tagNote"></span></div>
-    <details class="note"><summary>How the map is made</summary><p>Each dot is an artist. Its position comes from its genre tags, which come from Spotify where it still supplies them, otherwise from MusicBrainz community tags gathered by the script, otherwise from Claude's suggestions if you asked for them (each dot's tooltip says which). Every artist becomes a list of its genres and the words inside them, and UMAP (Uniform Manifold Approximation and Projection, a method that squeezes many dimensions onto a flat map while keeping near neighbours near) places artists with overlapping tags close together. Clusters come from k-means on the map, and each is named after the two tags most over-represented among its artists compared with all your artists, so names describe what sets a cluster apart, not everything in it. The axes have no units; only nearness means anything. The same data always gives the same layout.</p></details>
+    <details class="note"><summary>How the map is made</summary><p>Each dot is an artist. Its position comes from its genre tags, which come from Spotify where it still supplies them, otherwise from MusicBrainz community tags gathered by the script, otherwise from Claude's suggestions if you asked for them (each dot's tooltip says which). Every artist becomes a list of its genres and the words inside them, and UMAP (Uniform Manifold Approximation and Projection, a method that squeezes many dimensions onto a flat map while keeping near neighbours near) places artists with overlapping tags close together. Regions are named genres. Each artist gets one from its tags: the most-voted tags count most, broad tags such as “electronic” or “rock” count less, and rock is split into indie or classic using the tags and the release years of the songs you liked. Tags can mislead, so you can set any artist’s genre yourself; your choice is used everywhere on the page and remembered in this browser. The axes have no units; only nearness means anything. The same data always gives the same layout.</p></details>
   </div>
 </section>
 <div id="outA2"></div>
@@ -250,14 +254,14 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYF=['Monday','Tuesday',
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const entropyEff=vals=>{const s=vals.reduce((a,b)=>a+b,0);if(!s)return 0;let h=0;for(const v of vals)if(v>0){const p=v/s;h-=p*Math.log(p)}return Math.exp(h)};
-const S={cg:{},plays:[],keys:new Set(),pod:0,live:null,demo:false,year:null,range:'medium_term',guess:{},open:null,claude:null,claudeKey:'',busy:'',askQ:'',askA:'',err:''};
+const S={cgen:{},gover:{},cg:{},plays:[],keys:new Set(),pod:0,live:null,demo:false,year:null,range:'medium_term',guess:{},open:null,claude:null,claudeKey:'',busy:'',askQ:'',askA:'',err:''};
 let G=null,sampleFn=null;
 
 {const g=$('grooves');let h='';for(let r=82;r<186;r+=5)h+=`<circle cx="200" cy="200" r="${r}"/>`;g.innerHTML=h}
 const setStatus=t=>{$('status').textContent=t};
 
 /* ---------- loading ---------- */
-function reset(){hcache.clear();Object.assign(S,{cg:{},plays:[],keys:new Set(),pod:0,live:null,demo:false,year:null,guess:{},open:null,claude:null,claudeKey:'',askA:'',err:''});G=null;mapReset()}
+function reset(){hcache.clear();Object.assign(S,{cgen:{},gover:{},cg:{},plays:[],keys:new Set(),pod:0,live:null,demo:false,year:null,guess:{},open:null,claude:null,claudeKey:'',askA:'',err:''});G=null;mapReset()}
 function addHist(arr){let n=0;for(const r of arr){if(!r||typeof r!=='object')continue;let p=null;
   if('ts' in r){if(r.episode_name||r.spotify_episode_uri||r.audiobook_title){const k='pod|'+r.ts+'|'+r.ms_played;if(!S.keys.has(k)){S.keys.add(k);S.pod+=+r.ms_played||0}continue}
     if(!r.master_metadata_track_name)continue;
@@ -268,6 +272,8 @@ function addHist(arr){let n=0;for(const r of arr){if(!r||typeof r!=='object')con
 async function addFiles(files){if(S.demo)reset();const msgs=[];
   for(const f of files){let d;try{d=JSON.parse(await f.text())}catch(e){msgs.push(f.name+': not readable JSON');continue}
     if(d&&d.format==='listening-rewind/1'){S.live=d;msgs.push(f.name+': live data')}
+    else if(d&&d.format==='listening-rewind-genres/1'){let n=0;Object.entries(d.genres||{}).forEach(([a,g])=>{if(GENRES.includes(g)){S.cgen[a]=g;if(!(S.cg[a]?.length))S.cg[a]=[g.toLowerCase()];n++}});
+      Object.entries(d.overrides||{}).forEach(([a,g])=>{if(GENRES.includes(g)){S.gover[a]=g;n++}});msgs.push(f.name+': '+n+' genre assignments')}
     else if(Array.isArray(d)){const n=addHist(d);msgs.push(f.name+': '+n.toLocaleString()+' new plays')}
     else msgs.push(f.name+': not a file this page recognises')}
   G=null;hcache.clear();S.year=null;S.open=null;mapReset();setStatus(msgs.join(' · '));render();saveData()}
@@ -285,13 +291,40 @@ function buildGen(){GEN=new Map();SRC=new Map();const L=S.live;
     Object.entries(L.genres||{}).forEach(([n,g])=>{if(g?.length&&!GEN.has(n)){GEN.set(n,g);SRC.set(n,L.genre_source?.[n]||'spotify')}})}
   Object.entries(S.cg).forEach(([n,g])=>{if(g?.length&&!GEN.has(n)){GEN.set(n,g);SRC.set(n,'claude')}})}
 const SRCNAME={spotify:'Spotify',musicbrainz:'MusicBrainz community tags',claude:'suggested by Claude'};
+/* named genres: each artist gets one, scored from its tags (most-voted tags count most, broad tags count less), with rock split
+   into indie/alternative and classic by tags and by the release years of the songs you liked. You can override any artist. */
+const GENRES=['Indie & alternative','Pop','R&B & soul','Hip hop','Folk & singer-songwriter','Classic rock & blues','Electronic & dance','Ambient & experimental','Jazz','Classical & soundtrack','Country','Latin & global','Punk & metal'];
+const GRX=[[2,/\br&b\b|\brnb\b|\bsoul\b|quiet storm|motown|\bfunk\b|new jack swing/],[3,/hip hop|hip-hop|\brap\b|\btrap\b|\bdrill\b|grime|boom bap|g-funk/],
+  [8,/jazz|bossa nova|bebop|\bswing\b|big band/],[9,/classical|soundtrack|film score|\bscore\b|orchestra|opera|baroque|choral|video game|game music|composer|minimalism|chamber music/],
+  [4,/folk|singer-songwriter|americana|bluegrass|acoustic/],[10,/country/],
+  [6,/electronic|electronica|\bhouse\b|techno|\bidm\b|\bedm\b|\bdance\b|downtempo|trip hop|drum and bass|dubstep|uk garage|chillwave|synthwave|\belectro\b|breakbeat|disco|future bass|footwork|jungle|electroacoustic/],
+  [7,/ambient|drone|experimental|new age|musique concr|field recording/],[11,/latin|reggaeton|\bmpb\b|tropic|samba|afrobeat|afropop|highlife|reggae|dancehall|k-pop|j-pop|\bworld\b|cumbia|salsa|flamenco|brazil|corrido|regional mexican|norteño|banda\b|mariachi|ranchera|bachata|merengue|urbano/],
+  [12,/punk|metal|hardcore|grindcore/],
+  [0,/indie|alternative|dream pop|art pop|bedroom pop|chamber pop|shoegaze|post-punk|lo-fi|neo-psychedelia|art rock|slowcore|\bemo\b|math rock|noise pop|garage rock|britpop|grunge|psychedelic pop|indietronica|hypnagogic|sadcore|jangle/],
+  [1,/\bpop\b|synth-pop|synthpop|electropop|dance-pop|teen pop|hyperpop|pop rock/],
+  [5,/classic rock|blues|hard rock|soft rock|rock and roll|rock & roll|southern rock|progressive rock|arena rock|glam rock|heartland|roots rock|folk rock|rockabilly|psychedelic rock|\brock\b|doo-wop|surf/]];
+const GENERIC=new Set(['rock','pop','electronic','alternative','indie','experimental','electroacoustic']);
+let GIX=new Map(),GAUTO=new Map();
+function buildGenres(){GIX=new Map();GAUTO=new Map();const era=new Map();
+  (S.live?.saved||[]).forEach(x=>{const y=parseInt(x.track?.release_date);if(y>1900)(x.track?.artists||[]).forEach(a=>{let e=era.get(a);if(!e)era.set(a,e=[]);e.push(y)})});
+  GEN.forEach((tags,a)=>{const sc=new Array(GENRES.length).fill(0);tags.forEach((t,r)=>{const tl=t.toLowerCase();let hit=GRX.filter(([,rx])=>rx.test(tl)).map(([g])=>g);if(hit.includes(0))hit=hit.filter(g=>g!==1);if(hit.includes(4))hit=hit.filter(g=>g!==5);if(!hit.length)return;const w=(1/(1+r))*(GENERIC.has(tl)?.5:1)/hit.length;hit.forEach(g=>sc[g]+=w)});
+    const e=era.get(a);if(e&&e.length){const m=[...e].sort((p,q)=>p-q)[Math.floor(e.length/2)];if(sc[5]>0){if(m<1985)sc[5]+=.6;else if(m>1995){sc[0]+=sc[5]*.6;sc[5]*=.4}}}
+    let b=-1,bv=0;sc.forEach((v,g)=>{if(v>bv){bv=v;b=g}});GAUTO.set(a,b);GIX.set(a,b)});
+  Object.entries(S.cgen||{}).forEach(([a,g])=>{const i=GENRES.indexOf(g);if(i>=0){GAUTO.set(a,i);GIX.set(a,i)}});
+  Object.entries(S.gover||{}).forEach(([a,g])=>{const i=GENRES.indexOf(g);if(i>=0)GIX.set(a,i)})}
+const gIdx=a=>GIX.has(a)?GIX.get(a):-1;
+const gcolG=gi=>{if(gi<0)return'#7a686e';const pos=DD?DD.order.indexOf(gi):-1;return pos<0||pos>7?OTHER:PAL[pos]};
+function genreSelect(a){const cur=gIdx(a),auto=GAUTO.has(a)?GAUTO.get(a):-1,ov=S.gover?.[a];
+  return`<label class="gsel">Genre <select data-setg="${esc(a)}"><option value="">${esc((S.cgen?.[a]?'Classified by Claude: ':'Automatic: ')+(auto<0?'unclassified':GENRES[auto]))}</option>${GENRES.map((g,i)=>`<option value="${esc(g)}"${ov===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label>${ov?'<span class="note"> set by you</span>':''}`}
+document.addEventListener('change',e=>{const t=e.target.closest?.('[data-setg]');if(!t)return;const a=t.dataset.setg;S.gover=S.gover||{};if(t.value)S.gover[a]=t.value;else delete S.gover[a];
+  MP.pendingFocus=MP.data&&MP.focus>=0?MP.data.names[MP.focus]:null;render();saveData()});
 
 /* ---------- remembering data in this browser only (IndexedDB) ---------- */
 const STORE={db:null,async open(){if(this.db)return this.db;return this.db=await new Promise((res,rej)=>{const r=indexedDB.open('listening-rewind',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error)})},
   put(v){return this.run('readwrite',st=>st.put(v,'data'))},get(){return this.run('readonly',st=>st.get('data'))},clear(){return this.run('readwrite',st=>st.delete('data'))}};
-async function saveData(){if(S.demo||!(S.plays.length||S.live))return;try{await STORE.put({v:1,saved:Date.now(),live:S.live,plays:S.plays,pod:S.pod,cg:S.cg});$('forget').hidden=false}catch(e){}}
-async function restoreData(){try{const d=await STORE.get();if(!d||S.plays.length||S.live)return;S.live=d.live||null;S.plays=d.plays||[];S.pod=d.pod||0;S.cg=d.cg||{};S.keys=new Set(S.plays.map(p=>p.t+'|'+p.s+'|'+p.ms));G=null;hcache.clear();
+async function saveData(){if(S.demo||!(S.plays.length||S.live))return;try{await STORE.put({v:1,saved:Date.now(),live:S.live,plays:S.plays,pod:S.pod,cg:S.cg,gover:S.gover,cgen:S.cgen});$('forget').hidden=false}catch(e){}}
+async function restoreData(){try{const d=await STORE.get();if(!d||S.plays.length||S.live)return;S.live=d.live||null;S.plays=d.plays||[];S.pod=d.pod||0;S.cg=d.cg||{};S.gover=d.gover||{};S.cgen=d.cgen||{};S.keys=new Set(S.plays.map(p=>p.t+'|'+p.s+'|'+p.ms));G=null;hcache.clear();
   $('forget').hidden=false;setStatus(`Showing your data saved in this browser on ${fdate(d.saved)}. Drop in new files to update it.`);render()}catch(e){}}
 $('forget').addEventListener('click',async()=>{try{await STORE.clear()}catch(e){}reset();$('forget').hidden=true;setStatus('Your data has been removed from this browser.');render()});
 
@@ -385,7 +418,7 @@ function artistPanel(name){if(!name)return'';let h=`<div class="panel" id="panel
   return h+`<div class="row"><button type="button" class="btn ghost" data-act="close">Close</button></div></div>`}
 
 /* ---------- main render ---------- */
-function render(){buildGen();const has=S.plays.length||S.live;$('demoBanner').hidden=!S.demo;
+function render(){buildGen();buildGenres();const has=S.plays.length||S.live;$('demoBanner').hidden=!S.demo;
   if(!has){$('outA').innerHTML='';$('outA2').innerHTML='';$('outB').innerHTML='';$('mapSec').hidden=true;return}
   if(S.plays.length&&S.year===null)S.year=globals().years[0];
   const td=topData(),sc=scores(),id=identity(sc);const lead=td.artists[0]?.[0]||'';
@@ -441,8 +474,8 @@ function renderLy(){const d=lyData(),box=$('lyList');if(!d||!box)return;ddData()
   $('lyLede').textContent=`${fmt(d.n)} songs liked from ${fmt(d.rows.length)} artists${per==='last12'?` between ${fdate(d.start)} and ${fdate(d.end)}`:''}. ${fmt(nNew)} of those artists were new to you (marked “new”). Click an artist to see the songs.`;
   $('lyAlb').innerHTML=d.albums.length?`<h3>Albums you went deepest on</h3><div class="albrow">${d.albums.map(([k,c])=>{const[al,ar]=k.split(SEP);return`<div class="alb"><b>${esc(al)}</b><span>${esc(ar)}</span><em>${c} songs liked</em></div>`}).join('')}</div><h3>Artists</h3>`:'';
   const rows=S.ly.all?d.rows:d.rows.slice(0,20),top=Math.max(1,rows[0]?.songs.length||1);
-  box.innerHTML=rows.map((r,i)=>{const g=GEN.get(r.a)||[],gi=DD?DD.tags.indexOf(g[0]):-1,col=!g.length?'#7a686e':gi<0?OTHER:PAL[gi],open=S.ly.open===r.a;
-    return`<button type="button" class="lyrow" data-ly="${esc(r.a)}" aria-expanded="${open}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(r.a)}</b>${r.isNew?'<em class="new">new</em>':''}<i>${esc(g.slice(0,3).join(', ')||'no genre tags')}</i></span><span class="bar"><span style="width:${(r.songs.length/top*100).toFixed(1)}%;background:${col}"></span></span><span class="ct">${r.songs.length} song${r.songs.length>1?'s':''}</span></button>`+
+  box.innerHTML=rows.map((r,i)=>{const g=GEN.get(r.a)||[],gx=gIdx(r.a),col=gcolG(gx),open=S.ly.open===r.a;
+    return`<button type="button" class="lyrow" data-ly="${esc(r.a)}" aria-expanded="${open}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(r.a)}</b>${r.isNew?'<em class="new">new</em>':''}<i>${esc(gx>=0?GENRES[gx]+(g.length?' · '+g.slice(0,2).join(', '):''):g.slice(0,3).join(', ')||'no genre tags')}</i></span><span class="bar"><span style="width:${(r.songs.length/top*100).toFixed(1)}%;background:${col}"></span></span><span class="ct">${r.songs.length} song${r.songs.length>1?'s':''}</span></button>`+
       (open?`<ul class="exsongs lysongs">${r.songs.map(x=>`<li><time>${esc(fdate(x.t))}</time>${esc(x.tr.name||'')}${x.tr.album?` <span style="opacity:.65">· ${esc(x.tr.album)}</span>`:''}</li>`).join('')}</ul>`:'')}).join('')+
     (d.rows.length>20?`<div class="row"><button type="button" class="btn ghost" data-lyall="1">${S.ly.all?'Show top 20 only':`Show all ${fmt(d.rows.length)} artists`}</button></div>`:'')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ly],[data-lyall],[data-lyper]');if(!t)return;
@@ -469,20 +502,20 @@ function exShell(){const d=exData(),e=S.ex;const tc=new Map();d.rows.forEach(r=>
   <p class="lede">${fmt(d.rows.length)} artists across ${fmt((S.live.saved||[]).length)} liked songs. Half of your likes go to your top ${fmt(d.half)} artists; your top 10 alone take ${pct(d.top10/d.credits)}. ${fmt(d.once)} artists you liked exactly once.</p>
   <div class="exctl"><input id="exQ" type="search" placeholder="Search artists or songs" value="${esc(e.q)}" aria-label="Search artists or songs">
   <select id="exSort" aria-label="Sort">${[['likes','Most liked'],['recent','Most recently liked'],['new','Newest discoveries'],['old','Longest-standing'],['span','Longest span'],['once','Liked just once']].map(([v,l])=>opt(v,l,e.sort)).join('')}</select>
-  <select id="exTag" aria-label="Genre">${opt('','All genres',e.tag)}${tags.map(t=>opt(t,t,e.tag)).join('')}</select></div>
+  <select id="exTag" aria-label="Genre">${opt('','All genres',e.tag)}${GENRES.filter(g=>d.rows.some(r=>GENRES[gIdx(r.a)]===g)).map(t=>opt(t,t,e.tag)).join('')}</select></div>
   <div class="row" role="group" aria-label="Year">${chip('ey','all','All years',e.year==='all')}${Array.from({length:d.y1-d.y0+1},(_,i)=>d.y0+i).map(y=>chip('ey',y,y,e.year===y)).join('')}</div>
   <p class="note" id="exCount"></p><div id="exList"></div></div></section>`}
 function spark(r,d,sel){const Y=d.y1-d.y0+1,w=132,h=26,bw=w/Y,mx=Math.max(...r.yr.values());let o=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
   for(let i=0;i<Y;i++){const y=d.y0+i,v=r.yr.get(y)||0;if(!v)continue;const bh=Math.max(2,v/mx*(h-2));o+=`<rect x="${(i*bw+1).toFixed(1)}" y="${(h-bh).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${sel===y?'#fff':'#22090f'}" opacity="${sel==='all'||sel===y?1:.35}"/>`}return o+'</svg>'}
 function renderEx(){const d=exData(),e=S.ex,box=$('exList');if(!box)return;const q=e.q.trim().toLowerCase();
   let rows=d.rows.map(r=>({r,c:e.year==='all'?r.n:(r.yr.get(e.year)||0)})).filter(x=>x.c>0);
-  if(q)rows=rows.filter(x=>x.r.a.toLowerCase().includes(q));if(e.tag)rows=rows.filter(x=>(GEN.get(x.r.a)||[]).includes(e.tag));if(e.sort==='once')rows=rows.filter(x=>x.r.n===1);
+  if(q)rows=rows.filter(x=>x.r.a.toLowerCase().includes(q));if(e.tag)rows=rows.filter(x=>GENRES[gIdx(x.r.a)]===e.tag);if(e.sort==='once')rows=rows.filter(x=>x.r.n===1);
   const S_={likes:(a,b)=>b.c-a.c||b.r.last-a.r.last,recent:(a,b)=>b.r.last-a.r.last,new:(a,b)=>b.r.first-a.r.first,old:(a,b)=>a.r.first-b.r.first||b.c-a.c,span:(a,b)=>(b.r.last-b.r.first)-(a.r.last-a.r.first),once:(a,b)=>b.r.first-a.r.first};
   rows.sort(S_[e.sort]||S_.likes);const shown=rows.slice(0,e.n);
   $('exCount').textContent=`${fmt(rows.length)} artist${rows.length===1?'':'s'}${e.year==='all'?'':' in '+e.year}${e.tag?' tagged '+e.tag:''}${q?' matching “'+e.q.trim()+'”':''}. Click any artist to see every song of theirs you liked.`;
   let songHits='';if(q.length>=2){const hits=(S.live?.saved||[]).filter(x=>(x.track?.name||'').toLowerCase().includes(q)).sort((a,b)=>Date.parse(a.added_at)-Date.parse(b.added_at));
     if(hits.length)songHits=`<h3>Songs matching “${esc(e.q.trim())}” (${hits.length})</h3><ul class="exsongs">${hits.slice(0,30).map(x=>`<li><time>${esc(dkey(new Date(Date.parse(x.added_at))))}</time>${esc(x.track.name)} <span style="opacity:.7">· ${esc((x.track.artists||[]).join(', '))}</span></li>`).join('')}</ul>${hits.length>30?'<p class="note">Showing the first 30.</p>':''}<h3>Artists</h3>`}
-  box.innerHTML=songHits+shown.map(({r,c},i)=>{const open=e.open===r.a;const g=(GEN.get(r.a)||[]).slice(0,2).join(', ');
+  box.innerHTML=songHits+shown.map(({r,c},i)=>{const open=e.open===r.a;const g=gIdx(r.a)>=0?GENRES[gIdx(r.a)]+((GEN.get(r.a)||[]).length?' · '+(GEN.get(r.a)||[]).slice(0,2).join(', '):''):(GEN.get(r.a)||[]).slice(0,2).join(', ');
     let h=`<button type="button" class="exrow" data-eo="${esc(r.a)}" aria-expanded="${open}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(r.a)}</b><i>${esc(g||'no genre tags')}</i></span><span class="sp">${spark(r,d,e.year)}</span><span class="ct">${fmt(c)} song${c===1?'':'s'}</span><span class="dt">${esc(fdate(r.first))}${r.n>1?' → '+esc(fdate(r.last)):''}</span></button>`;
     if(open)h+=exPanel(r,d);return h}).join('')+(rows.length>e.n?`<div class="row"><button type="button" class="btn ghost" data-emore="1">Show ${Math.min(40,rows.length-e.n)} more</button></div>`:'')+(rows.length?'':'<p>No artists match.</p>')}
 function exPanel(r,d){const peak=[...r.yr].sort((a,b)=>b[1]-a[1])[0],bd=[...r.day].sort((a,b)=>b[1]-a[1])[0];let gap=0,gs=null;for(let i=1;i<r.songs.length;i++){const g=r.songs[i].t-r.songs[i-1].t;if(g>gap){gap=g;gs=[r.songs[i-1].t,r.songs[i].t]}}
@@ -490,7 +523,7 @@ function exPanel(r,d){const peak=[...r.yr].sort((a,b)=>b[1]-a[1])[0],bd=[...r.da
   return`<div class="expanel"><div class="cols"><div><h3 style="margin-top:0">Songs liked each year</h3>${bars(Array.from({length:d.y1-d.y0+1},(_,i)=>[String(d.y0+i),r.yr.get(d.y0+i)||0]))}</div>
     <div><h3 style="margin-top:0">${esc(r.a)} in your library</h3><p>First like: “${esc(r.songs[0].s)}”, ${esc(fdate(r.songs[0].t))}.${r.n>1?` Latest: “${esc(r.songs[r.n-1].s)}”, ${esc(fdate(r.songs[r.n-1].t))}.`:''}</p>
     <p>Peak year: ${peak[0]}, with ${peak[1]} song${peak[1]===1?'':'s'}.${bd&&bd[1]>1?` Biggest day: ${esc(fdate(new Date(bd[0]+'T12:00')))}, when you liked ${bd[1]} of their songs.`:''}${gs&&gap>365*864e5?` Longest gap: ${(gap/(365.25*864e5)).toFixed(1)} years, from ${esc(fdate(gs[0]))} to ${esc(fdate(gs[1]))}.`:''}</p>
-    ${GEN.get(r.a)?`<p>Genre tags: ${esc(GEN.get(r.a).join(', '))} (${esc(SRCNAME[SRC.get(r.a)])}).</p>`:''}${inMap>=0?`<div class="row"><button type="button" class="btn ghost" data-emap="${inMap}">Follow on the taste map</button></div>`:''}</div></div>
+    <p>${genreSelect(r.a)}</p>${GEN.get(r.a)?`<p>Tags: ${esc(GEN.get(r.a).join(', '))} (${esc(SRCNAME[SRC.get(r.a)])}).</p>`:''}${inMap>=0?`<div class="row"><button type="button" class="btn ghost" data-emap="${inMap}">Follow on the taste map</button></div>`:''}</div></div>
     <h3>All ${r.n} song${r.n===1?'':'s'}, oldest first</h3><ul class="exsongs">${r.songs.slice(0,lim).map(x=>`<li><time>${esc(dkey(new Date(x.t)))}</time>${esc(x.s)}${x.al?` <span style="opacity:.65">· ${esc(x.al)}</span>`:''}</li>`).join('')}</ul>
     ${r.songs.length>lim?`<div class="row"><button type="button" class="btn ghost" data-eall="1">Show all ${r.n}</button></div>`:''}</div>`}
 document.addEventListener('input',e=>{if(e.target.id==='exQ'){S.ex.q=e.target.value;S.ex.n=40;renderEx()}});
@@ -504,17 +537,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act=ey],[d
 /* ---------- deep dive: six linked views of liked songs ---------- */
 S.dd={view:'bump',mon:null,mg:null,mopen:null,year:null,hide:new Set(),hl:-1,pin:null,bumpY:null};let DD=null;const OTHER='#8f7f85';
 const DDV=[['bump','Artist rankings'],['era','Old vs new'],['gen','Genres over time'],['disc','Discovery']];
-function ddData(){const k=(S.live?.fetched_at||'')+'|'+(S.live?.saved?.length||0)+'|'+Object.keys(S.cg).length+'|'+GEN.size;if(DD&&DD.k===k)return DD;
+function ddData(){const k=(S.live?.fetched_at||'')+'|'+(S.live?.saved?.length||0)+'|'+Object.keys(S.cg).length+'|'+GEN.size+'|'+JSON.stringify(S.gover||{})+'|'+Object.keys(S.cgen||{}).length;if(DD&&DD.k===k)return DD;
   const sv=(S.live?.saved||[]).map(x=>{const tr=x.track||{};return{t:Date.parse(x.added_at),s:tr.name||'',a:tr.artists?.[0]||'Unknown artist',al:tr.album||'',ry:parseInt(tr.release_date)||null}}).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);
-  /* each song takes its lead artist's main tag (MusicBrainz lists the most-voted first); the 7 commonest get colours, the rest are Other */
-  const pc=new Map();sv.forEach(x=>{const g=GEN.get(x.a);if(g?.length)pc.set(g[0],(pc.get(g[0])||0)+1)});const tags=[...pc].sort((a,b)=>b[1]-a[1]).slice(0,7).map(e=>e[0]);
-  sv.forEach(x=>{const g=GEN.get(x.a);x.g=!g?.length?-1:(tags.indexOf(g[0])<0?7:tags.indexOf(g[0]));const d=new Date(x.t);x.y=d.getFullYear();x.mo=x.y*12+d.getMonth();x.dk=dkey(d);x.wd=(d.getDay()+6)%7;x.h=d.getHours()});
+  /* each song takes its lead artist's named genre; the 8 commonest get colours, the rest are Other */
+  const pc=new Map();sv.forEach(x=>{const gi=gIdx(x.a);if(gi>=0)pc.set(gi,(pc.get(gi)||0)+1)});const order=[...pc].sort((a,b)=>b[1]-a[1]).map(e=>e[0]),tags=order.slice(0,8).map(g=>GENRES[g]);
+  sv.forEach(x=>{const gi=gIdx(x.a);x.g=gi<0?-1:(order.indexOf(gi)<8?order.indexOf(gi):8);const d=new Date(x.t);x.y=d.getFullYear();x.mo=x.y*12+d.getMonth();x.dk=dkey(d);x.wd=(d.getDay()+6)%7;x.h=d.getHours()});
   const years=[...new Set(sv.map(x=>x.y))].sort((a,b)=>a-b);
-  return DD={k,sv,tags,years,tagged:sv.filter(x=>x.g>=0).length}}
-const gcol=i=>i<0?'#7a686e':i===7?OTHER:PAL[i];const gname=i=>i<0?'No genre tags':i===7?'Other genres':DD.tags[i];
+  return DD={k,sv,tags,order,years,tagged:sv.filter(x=>x.g>=0).length}}
+const gcol=i=>i<0?'#7a686e':i===8?OTHER:PAL[i];const gname=i=>i<0?'No genre':i===8?'Other genres':DD.tags[i];
 function ddShell(){const d=ddData();if(S.dd.year===null)S.dd.year=d.years[d.years.length-1];
   return`<section class="band c-plum" id="ddSec"><div class="wrap"><h2>Inside your ${fmt(d.sv.length)} likes</h2>
-  <p class="lede">Your artists and genres across the years. Hover anything for details; click a name to open it in the artist explorer. Genres use each artist's main tag (${pct(d.tagged/d.sv.length)} of your liked songs have one).</p>
+  <p class="lede">Your artists and genres across the years. Hover anything for details; click a name to open it in the artist explorer. Genres are each artist’s named genre (${pct(d.tagged/d.sv.length)} of your liked songs have one).</p>
   <div class="row" role="tablist" aria-label="View">${DDV.map(([v,l])=>`<button type="button" role="tab" class="btn ghost" data-ddv="${v}" aria-pressed="${S.dd.view===v}">${l}</button>`).join('')}</div>
   <div class="ddgrid"><div><div class="ddtop" id="ddTop"></div><div class="ddfig" id="ddFig"></div><div class="ddleg" id="ddLeg"></div></div><aside class="ddside" id="ddSide" aria-live="polite"></aside></div>
   <p class="note" id="ddNote"></p></div></section>`}
@@ -548,14 +581,14 @@ function ddEra(d,f){const pts=d.sv.filter(x=>x.ry&&x.ry>1900);if(pts.length<10){
   const gaps=pts.map(p=>p.y-p.ry).sort((a,b)=>a-b),fresh=gaps.filter(g=>g<=1).length/gaps.length,oldest=pts.reduce((a,p)=>p.ry<a.ry?p:a);
   const byY=d.years.map(y=>{const a=pts.filter(p=>p.y===y).map(p=>p.ry).sort((m,n)=>m-n);return[y,a.length?a[Math.floor(a.length/2)]:null]}).filter(e=>e[1]);const dig=byY.reduce((a,e)=>e[0]-e[1]>a[0]-a[1]?e:a);
   $('ddSide').innerHTML=`<div class="when">${pct(fresh)}</div><p>of your likes were songs released that year or the year before. The typical song was ${gaps[Math.floor(gaps.length/2)]} years old when you liked it.</p><h3>Deepest digging</h3><p>In ${dig[0]}, the median song you liked came out in ${dig[1]}.</p><h3>Oldest like</h3><p>“${esc(oldest.s)}” by ${esc(oldest.a)}, released ${oldest.ry}, liked ${esc(fdate(oldest.t))}.</p>`;
-  ddLegend([...d.tags.map((t,i)=>[i,t]),[7,'Other genres'],[-1,'No genre tags']],true);
+  ddLegend([...d.tags.map((t,i)=>[i,t]),[8,'Other genres'],[-1,'No genre']],true);
   $('ddNote').textContent='Each dot is one liked song: across is when you liked it, up is when it came out. Dots on the dashed line were brand new; the white line is the median release year each quarter. Click a genre below to hide or show it.'}
 
 /* 3. genre share over time (stacked area, quarterly) */
 function ddGen(d,f){const W=f.clientWidth,H=Math.max(300,Math.min(440,W*.5)),L=40,B=26,T=8,R=10;const tg=d.sv.filter(x=>x.g>=0);if(tg.length<20){f.textContent='Not enough genre tags yet.';return}
-  const q0=Math.floor(tg[0].mo/3),q1=Math.floor(tg[tg.length-1].mo/3),N=q1-q0+1,cnt=Array.from({length:N},()=>new Array(8).fill(0));tg.forEach(x=>cnt[Math.floor(x.mo/3)-q0][x.g]++);
+  const q0=Math.floor(tg[0].mo/3),q1=Math.floor(tg[tg.length-1].mo/3),N=q1-q0+1,cnt=Array.from({length:N},()=>new Array(9).fill(0));tg.forEach(x=>cnt[Math.floor(x.mo/3)-q0][x.g]++);
   let s0=0;while(s0<N-1&&cnt[s0].reduce((a,b)=>a+b,0)<15)s0++;
-  const sm3=cnt.map((_,i)=>cnt[i].map((_,g)=>(cnt[i-1]?.[g]||0)*.5+cnt[i][g]+(cnt[i+1]?.[g]||0)*.5)),order=[...Array(8).keys()].filter(i=>i<7?i<d.tags.length:true);
+  const sm3=cnt.map((_,i)=>cnt[i].map((_,g)=>(cnt[i-1]?.[g]||0)*.5+cnt[i][g]+(cnt[i+1]?.[g]||0)*.5)),order=[...Array(9).keys()].filter(i=>i<8?i<d.tags.length:true);
   const tot0=cnt.map(r=>r.reduce((a,b)=>a+b,0)),stot=sm3.map(r=>r.reduce((a,b)=>a+b,0));
   return ddGen2(d,f,{N:N-s0,q0:q0+s0,sh:sm3.map((r,i)=>r.map(v=>stot[i]?v/stot[i]:0)).slice(s0),tot:tot0.slice(s0),order,W,H,L,B,T,R})}
 function ddGen2(d,f,{N,q0,sh,tot,order,W,H,L,B,T,R}){const X=i=>L+i/(N-1||1)*(W-L-R),Yp=v=>T+(1-v)*(H-T-B),hl=S.dd.hl;
@@ -568,7 +601,7 @@ function ddGen2(d,f,{N,q0,sh,tot,order,W,H,L,B,T,R}){const X=i=>L+i/(N-1||1)*(W-
     ddTip(`<b>${qName(q0+i)}</b>${tot[i]} tagged likes${[...order].reverse().filter(g=>sh[i][g]>0).map(g=>`<div><i class="sw" style="background:${gcol(g)}"></i>${esc(gname(g))}: ${pct(sh[i][g])}</div>`).join('')}`,X(i),e.clientY-r.top)};
   f.onpointerleave=()=>{ddTip(null);f.querySelector('#ddX')?.setAttribute('visibility','hidden')};
   $('ddLeg').innerHTML=order.map(i=>`<button type="button" class="lg" data-ddh="${i}" aria-pressed="${hl===i}"><i style="background:${gcol(i)}"></i>${esc(gname(i))}</button>`).join('');
-  const peaks=order.filter(g=>g<7).map(g=>{let b=0;for(let i=1;i<N;i++)if(sh[i][g]*Math.min(1,tot[i]/8)>sh[b][g]*Math.min(1,tot[b]/8))b=i;return[g,b]});
+  const peaks=order.filter(g=>g<8).map(g=>{let b=0;for(let i=1;i<N;i++)if(sh[i][g]*Math.min(1,tot[i]/8)>sh[b][g]*Math.min(1,tot[b]/8))b=i;return[g,b]});
   $('ddSide').innerHTML=`<h3 style="margin-top:0">When each genre peaked</h3><ul class="exsongs one">${peaks.map(([g,b])=>`<li><i class="sw" style="background:${gcol(g)}"></i>${esc(gname(g))}: ${qName(q0+b)}, ${pct(sh[b][g])} of likes</li>`).join('')}</ul>`;
   $('ddNote').textContent='Each band is a genre’s share of liked songs, smoothed across neighbouring quarters and counting only songs whose artist has genre tags. It starts at the first quarter with at least 15 tagged likes. Click a genre below to spotlight it; hover to read exact shares.'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ddh]');if(!t)return;const i=+t.dataset.ddh;S.dd.hl=S.dd.hl===i?-1:i;renderDD()});
@@ -669,10 +702,10 @@ function mapInput(){const qk=t=>{const d=new Date(t);return d.getFullYear()*4+Ma
   if(S.plays.length){source='listening time from your full history';S.plays.forEach(p=>{if(p.ms>=3e4)add(p.a,qk(p.t),p.ms)})}
   else if(S.live){source='the dates you liked each song';(S.live.saved||[]).forEach(s=>{const t=Date.parse(s.added_at);if(!isNaN(t))(s.track?.artists||[]).forEach(a=>add(a,qk(t),1))})}
   const tot=[...W].map(([n,m])=>[n,[...m.values()].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[1]-a[1]);
-  const missing=tot.filter(([n])=>!GEN.has(n)).map(t=>t[0]),tagged=tot.filter(([n])=>GEN.has(n)).slice(0,400);
+  const missing=tot.filter(([n])=>!GEN.has(n)).map(t=>t[0]),tagged=tot.filter(([n])=>GEN.has(n)).slice(0,700);
   if(tagged.length<8)return{missing,err:!S.live?'The map needs genre tags, which come with the live data file. Load spotify_data.json too.':`${tagged.length?'Only '+tagged.length:'None'} of your ${fmt(tot.length)} artists ${tagged.length===1?'has':'have'} genre tags, too few for a map. Spotify no longer returns genres for most artists. Re-run the updated script to add MusicBrainz community tags, or let Claude suggest styles with the button below.`};
   const names=tagged.map(t=>t[0]),gen=Object.fromEntries(names.map(n=>[n,GEN.get(n)])),vocab=new Map();
-  const feats=names.map(n=>{const f=new Map();gen[n].forEach(g=>{f.set('g:'+g,1);g.split(/[\s-]+/).forEach(w=>{if(w.length>1&&!f.has('t:'+w))f.set('t:'+w,.5)})});f.forEach((_,k)=>{if(!vocab.has(k))vocab.set(k,vocab.size)});return f});
+  const feats=names.map(n=>{const f=new Map();gen[n].forEach(g=>{f.set('g:'+g,1);g.split(/[\s-]+/).forEach(w=>{if(w.length>1&&!f.has('t:'+w))f.set('t:'+w,.5)})});const gi=gIdx(n);if(gi>=0)f.set('G:'+gi,2.5);f.forEach((_,k)=>{if(!vocab.has(k))vocab.set(k,vocab.size)});return f});
   const vecs=feats.map(f=>{const v=new Array(vocab.size).fill(0);f.forEach((w,k)=>{v[vocab.get(k)]=w});return v});
   let q0=Infinity,q1=-Infinity;names.forEach(n=>W.get(n).forEach((_,q)=>{if(q<q0)q0=q;if(q>q1)q1=q}));
   return{names,vecs,gen,W,source,unmapped:missing.length,missing,q0,q1}}
@@ -691,7 +724,17 @@ async function mapBuild(key){const inp=mapInput();const msg=$('mapMsg');MP.missi
   const rank=v=>{const o=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]),r=new Array(v.length);o.forEach(([,i],k)=>{r[i]=v.length>1?k/(v.length-1):.5});return r};
   const lin=v=>{const a=Math.min(...v),b=Math.max(...v);return v.map(x=>(x-a)/((b-a)||1))};
   const blend=v=>{const r=rank(v),l=lin(v);return v.map((_,i)=>.7*r[i]+.3*l[i])};
-  const bx=blend(E.map(e=>e[0])),by=blend(E.map(e=>e[1]));const P=E.map((_,i)=>[bx[i]+(jit()-.5)*.012,by[i]+(jit()-.5)*.012]);
+  /* island layout: each genre becomes a disc sized by its artist count, placed near where UMAP put it and pushed apart so none overlap;
+     inside a disc, artists keep their UMAP direction from the genre's centre and spread evenly outwards */
+  const ex=lin(E.map(e=>e[0])),ey=lin(E.map(e=>e[1])),grp=new Map();inp.names.forEach((nm,i)=>{const g=gIdx(nm);let a=grp.get(g);if(!a)grp.set(g,a=[]);a.push(i)});
+  const GR=[...grp].map(([g,ix])=>{const cx=ix.reduce((a,i)=>a+ex[i],0)/ix.length,cy=ix.reduce((a,i)=>a+ey[i],0)/ix.length;return{g,ix,x:cx,y:cy,x0:cx,y0:cy,r:.034*Math.sqrt(ix.length)}});
+  for(let it=0;it<400;it++){for(let a=0;a<GR.length;a++)for(let b=a+1;b<GR.length;b++){const A=GR[a],B=GR[b];let dx=B.x-A.x,dy=B.y-A.y,dd=Math.hypot(dx,dy);const min=A.r+B.r+.035;
+      if(dd<min){if(dd<1e-6){dx=jit()-.5;dy=jit()-.5;dd=Math.hypot(dx,dy)}const push=(min-dd)/2/dd;A.x-=dx*push;A.y-=dy*push;B.x+=dx*push;B.y+=dy*push}}
+    GR.forEach(G=>{G.x+=(G.x0-G.x)*.01;G.y+=(G.y0-G.y)*.01})}
+  const P=new Array(inp.names.length);GR.forEach(G=>{const loc=G.ix.map(i=>[ex[i]-G.x0,ey[i]-G.y0,i]),ord=loc.map((v,k)=>[Math.hypot(v[0],v[1]),k]).sort((a,b)=>a[0]-b[0]);
+    ord.forEach(([,k],rk)=>{const[lx,ly,i]=loc[k],ang=Math.atan2(ly,lx)+(jit()-.5)*.25,rad=G.r*.9*Math.sqrt((rk+.5)/G.ix.length);P[i]=[G.x+Math.cos(ang)*rad,G.y+Math.sin(ang)*rad]})});
+  {const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.max(x1-x0,y1-y0)||1;
+    P.forEach(p=>{p[0]=(p[0]-x0)/sc+(1-(x1-x0)/sc)/2;p[1]=(p[1]-y0)/sc+(1-(y1-y0)/sc)/2})}
   /* monthly series, smoothed so artists fade in and out instead of jumping */
   const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};const idx=new Map(inp.names.map((n,i)=>[n,i])),ev=[];
   if(S.plays.length)S.plays.forEach(p=>{if(p.ms>=3e4)ev.push([p.a,p.t,p.ms])});else(S.live?.saved||[]).forEach(s=>{const t=Date.parse(s.added_at);if(!isNaN(t))(s.track?.artists||[]).forEach(a=>ev.push([a,t,1]))});
@@ -702,27 +745,20 @@ async function mapBuild(key){const inp=mapInput();const msg=$('mapMsg');MP.missi
   const sm=a=>{const o=new Float32Array(M);for(let m=0;m<M;m++){let s=0,ws=0;for(let d=-5;d<=5;d++){const j=m+d;if(j<0||j>=M)continue;s+=a[j]*K[d+5];ws+=K[d+5]}o[m]=s/ws}return o};
   const S2=raw.map(sm),tot=sm(total),mmax=new Float32Array(M),cen=[];
   for(let m=0;m<M;m++){let x=0,sx=0,sy=0,sw=0;for(let i=0;i<n;i++){const v=S2[i][m];if(v>x)x=v;sx+=P[i][0]*v;sy+=P[i][1]*v;sw+=v}mmax[m]=x||1;cen.push(sw?[sx/sw,sy/sw]:null)}
-  /* clusters: k-means on the map; each is named by the tags most over-represented in it compared with all your artists */
-  const k=Math.max(3,Math.min(8,Math.round(Math.sqrt(n/7)))),kr=rng(17);let C=[P[Math.floor(kr()*n)]];
-  while(C.length<k){const d2=P.map(p=>Math.min(...C.map(c=>(p[0]-c[0])**2+(p[1]-c[1])**2)));const sum=d2.reduce((a,b)=>a+b,0);let x=kr()*sum,i=0;while((x-=d2[i])>0&&i<n-1)i++;C.push(P[i])}
-  const cl=new Int32Array(n);for(let it=0;it<60;it++){let ch=0;P.forEach((p,i)=>{let b=0,bd=Infinity;C.forEach((c,j)=>{const dd=(p[0]-c[0])**2+(p[1]-c[1])**2;if(dd<bd){bd=dd;b=j}});if(cl[i]!==b){cl[i]=b;ch++}});
-    C=C.map((c,j)=>{let sx=0,sy=0,m=0;P.forEach((p,i)=>{if(cl[i]===j){sx+=p[0];sy+=p[1];m++}});return m?[sx/m,sy/m]:c});if(!ch&&it)break}
-  const tagAll=new Map();inp.names.forEach(nm=>new Set(inp.gen[nm]).forEach(g=>tagAll.set(g,(tagAll.get(g)||0)+1)));const wt=inp.names.map((_,i)=>raw[i].reduce((a,b)=>a+b,0));
-  const labels=C.map((c,j)=>{const ix=[];cl.forEach((v,i)=>{if(v===j)ix.push(i)});if(!ix.length)return null;const tc=new Map();ix.forEach(i=>new Set(inp.gen[inp.names[i]]).forEach(g=>tc.set(g,(tc.get(g)||0)+1)));
-    const sc=[...tc].filter(([g,c])=>c>=2&&(c/ix.length)/(tagAll.get(g)/n)>1.05).map(([g,c])=>[g,(c/ix.length)*(.5+Math.log((c/ix.length)/(tagAll.get(g)/n)))]).sort((a,b)=>b[1]-a[1]);const tags=sc.slice(0,2).map(e=>e[0]);
-    const shares=[...tc].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,c])=>[g,c/ix.length]);
-    const cx=ix.reduce((a,i)=>a+P[i][0],0)/ix.length,cy=ix.reduce((a,i)=>a+P[i][1],0)/ix.length;const ds=ix.map(i=>[(P[i][0]-cx)**2+(P[i][1]-cy)**2,i]).sort((a,b)=>a[0]-b[0]);
-    const top=[...ix].sort((a,b)=>wt[b]-wt[a]).slice(0,3).map(i=>inp.names[i]);
-    return{g:tags.length?tags.join(' & '):'mixed',tags,shares,top,x:cx,y:cy,set:new Set(ix),hull:hullOf(ds.slice(0,Math.max(3,Math.ceil(ds.length*.9))).map(e=>P[e[1]])),w:ix.reduce((a,i)=>a+wt[i],0)}}).filter(Boolean).sort((a,b)=>b.w-a.w);
-  const seenN=new Map();labels.forEach(L=>{const k=seenN.get(L.g)||0;seenN.set(L.g,k+1);if(k)L.g+=' ('+(k+1)+')'});
-  labels.forEach((L,j)=>{L.col=PAL[j%PAL.length];L.j=j;L.set.forEach(i=>{cl[i]=j})});
+  /* clusters are your named genres (the map layout is pulled toward them, so each genre forms a region) */
+  ddData();const wt=inp.names.map((_,i)=>raw[i].reduce((a,b)=>a+b,0)),groups=new Map();inp.names.forEach((nm,i)=>{const gi=gIdx(nm);let a=groups.get(gi);if(!a)groups.set(gi,a=[]);a.push(i)});
+  const cl=new Int32Array(n);const labels=[...groups].map(([gi,ix])=>{const tc=new Map();ix.forEach(i=>new Set(inp.gen[inp.names[i]]).forEach(g=>tc.set(g,(tc.get(g)||0)+1)));
+    const shares=[...tc].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,c])=>[g,c/ix.length]);const cx=ix.reduce((a,i)=>a+P[i][0],0)/ix.length,cy=ix.reduce((a,i)=>a+P[i][1],0)/ix.length;
+    const ds=ix.map(i=>[(P[i][0]-cx)**2+(P[i][1]-cy)**2,i]).sort((a,b)=>a[0]-b[0]),top=[...ix].sort((a,b)=>wt[b]-wt[a]).slice(0,3).map(i=>inp.names[i]);
+    return{gi,g:gi<0?'Unclassified':GENRES[gi],tags:[],shares,top,x:cx,y:Math.min(...ix.map(i=>P[i][1]))-.012,set:new Set(ix),hull:ix.length>=3?hullOf(ds.slice(0,Math.max(3,Math.ceil(ds.length*.85))).map(e=>P[e[1]])):[],w:ix.reduce((a,i)=>a+wt[i],0)}}).sort((a,b)=>b.w-a.w);
+  labels.forEach((L,j)=>{L.col=gcolG(L.gi);L.j=j;L.set.forEach(i=>{cl[i]=j})});
   const dl=$('mapNames');if(dl)dl.innerHTML=[...inp.names].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('');
   const CS=labels.map(L=>{const a=new Float32Array(M);L.set.forEach(i=>{for(let m=0;m<M;m++)a[m]+=S2[i][m]});return a});
-  MP.data={...inp,P,M,m0,S2,raw,tot,mmax,first,cen,labels,cl,CS};MP.focus=-1;MP.genre=null;MP.mi=-1;MP.p=reduced?M-1:0;msg.textContent='';
+  MP.data={...inp,P,M,m0,S2,raw,tot,mmax,first,cen,labels,cl,CS};Object.assign(V,{s:1,tx:0,ty:0});Object.assign(VT,V);MP.focus=MP.pendingFocus?inp.names.indexOf(MP.pendingFocus):-1;MP.pendingFocus=null;MP.genre=null;MP.mi=-1;MP.p=reduced?M-1:0;msg.textContent='';
   const sc=new Map();inp.names.forEach(n=>{const k=SRC.get(n);sc.set(k,(sc.get(k)||0)+1)});
-  $('mapLede').innerHTML=(S.plays.length?'<b>This shows how much you listened, from your full streaming history.</b> ':'<b>This shows when you liked songs (your discoveries), not how often you played them.</b> ')+esc(`${inp.names.length} artists in ${labels.length} clusters, each named by the tags that set it apart. Placed by genre tags (${[...sc].map(([k,v])=>v+' from '+SRCNAME[k].replace('suggested by Claude','Claude’s suggestions')).join(', ')}) and lit up by ${inp.source}.${inp.unmapped?` ${fmt(inp.unmapped)} artists have no tags and are left off.`:''}`);
+  $('mapLede').innerHTML=(S.plays.length?'<b>This shows how much you listened, from your full streaming history.</b> ':'<b>This shows when you liked songs (your discoveries), not how often you played them.</b> ')+esc(`${inp.names.length} artists grouped into ${labels.length} genres. Each artist’s genre comes from its tags; click an artist to change it. Placed by genre tags (${[...sc].map(([k,v])=>v+' from '+SRCNAME[k].replace('suggested by Claude','Claude’s suggestions')).join(', ')}) and lit up by ${inp.source}.${inp.unmapped?` ${fmt(inp.unmapped)} artists have no tags and are left off.`:''}`);
   updateSide();if(!reduced){MP.playing=true;$('play').textContent='Pause'}}
-function mapShow(){const sec=$('mapSec');sec.hidden=false;updateTagRow();const key=(S.plays.length)+'|'+(S.live?.fetched_at||'')+'|'+S.demo+'|'+Object.keys(S.cg).length;if(MP.key!==key){MP.key=key;MP.data=null;MP.playing=false;$('play').textContent='Play';mapBuild(key)}}
+function mapShow(){const sec=$('mapSec');sec.hidden=false;updateTagRow();const key=(S.plays.length)+'|'+(S.live?.fetched_at||'')+'|'+S.demo+'|'+Object.keys(S.cg).length+'|'+JSON.stringify(S.gover||{})+'|'+Object.keys(S.cgen||{}).length;if(MP.key!==key){MP.key=key;MP.data=null;MP.playing=false;$('play').textContent='Play';mapBuild(key)}}
 const qName=q=>Math.floor(q/4)+' Q'+(q%4+1);
 const mName=m=>MON[m%12]+' '+Math.floor(m/12);
 const at=(a,p)=>{const j=Math.floor(p),f=p-j;return j+1<a.length?a[j]*(1-f)+a[j+1]*f:a[Math.min(j,a.length-1)]};
@@ -739,14 +775,14 @@ function updateSide(){const d=MP.data,el=$('mapSide');if(!d)return;const mi=Math
   if(MP.focus>=0){const i=MP.focus,nm=d.names[i];let all=0;d.raw[i].forEach(v=>all+=v);const L=d.labels[d.cl[i]];
     const liked=(S.live?.saved||[]).filter(x=>(x.track?.artists||[]).includes(nm)).map(x=>({t:Date.parse(x.added_at),s:x.track?.name||'',al:x.track?.album||''})).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);
     const yr=new Map();liked.forEach(x=>{const y=new Date(x.t).getFullYear();yr.set(y,(yr.get(y)||0)+1)});
-    card=`<div class="card mcard"><div class="k">Following</div><p><b>${esc(nm)}</b><br>${esc((d.gen[nm]||[]).slice(0,4).join(', '))}<br><span class="note">Cluster: ${esc(L.g)}</span></p>
+    card=`<div class="card mcard"><div class="k">Following</div><p><b>${esc(nm)}</b><br>${esc((d.gen[nm]||[]).slice(0,4).join(', '))}</p><p>${genreSelect(nm)}</p>
       <p>${esc(unitAmt(all))}, first in ${esc(mName(d.m0+d.first[i]))}. Their arc is the yellow line on the timeline.</p>
       ${liked.length?`<p class="note">${[...yr].map(([y,c])=>`${y}: ${c}`).join(' · ')}</p><details class="keep" data-keep="songs" ${MP.open.songs!==false?'open':''}><summary>All ${liked.length} liked song${liked.length>1?'s':''}</summary><ul class="exsongs one mapsongs">${liked.map(x=>`<li><time>${esc(fdate(x.t))}</time>${esc(x.s)}${x.al?` <span style="opacity:.65">· ${esc(x.al)}</span>`:''}</li>`).join('')}</ul></details>`:''}
       <div class="row"><button type="button" class="btn ghost" data-dda="${esc(nm)}">Open in explorer</button><button type="button" class="btn ghost" data-mf="-1">Stop following</button></div></div>`}
   else if(MP.genre){const L=MP.genre,mem=[...L.set].sort((a,b)=>d.first[a]-d.first[b]||a-b),near=mem.filter(i=>Math.abs(d.first[i]-mi)<=6),byY=new Map();
     mem.forEach(i=>{const y=Math.floor((d.m0+d.first[i])/12);let a=byY.get(y);if(!a)byY.set(y,a=[]);a.push(i)});
     const item=i=>`<li><time>${esc(MON[(d.m0+d.first[i])%12])}</time>${btn(i)}</li>`;
-    card=`<div class="card mcard"><div class="k">Cluster</div><p><b>${esc(L.g)}</b>: ${L.set.size} artists, led by ${esc(L.top.join(', '))}.</p>
+    card=`<div class="card mcard"><div class="k">Genre</div><p><b>${esc(L.g)}</b>: ${L.set.size} artists, led by ${esc(L.top.join(', '))}.</p>
       <p class="note">Most common tags here: ${L.shares.map(([g,v])=>`${esc(g)} ${pct(v)}`).join(', ')}.</p>
       <h3>Met within 6 months of ${esc(mName(d.m0+mi))}</h3>${near.length?`<ul class="exsongs one mapsongs">${near.map(i=>`<li><time>${esc(mName(d.m0+d.first[i]))}</time>${btn(i)}</li>`).join('')}</ul>`:'<p>Nobody new in this cluster then. Drag the timeline to move.</p>'}
       <details class="keep" data-keep="all" ${MP.open.all?'open':''}><summary>All ${L.set.size} artists, by when you met them</summary><div class="mscroll">${[...byY].map(([y,a])=>`<h4>${y} <span class="note">(${a.length})</span></h4><ul class="exsongs one">${a.map(item).join('')}</ul>`).join('')}</div></details>
@@ -759,7 +795,14 @@ const cv=$('mapCv'),ctx=cv.getContext('2d'),scv=$('stripCv'),sctx=scv.getContext
 new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}).observe(cv);
 new ResizeObserver(()=>{const r=scv.getBoundingClientRect(),dpr=devicePixelRatio||1;SW=r.width;SH=r.height;scv.width=Math.round(SW*dpr);scv.height=Math.round(SH*dpr);sctx.setTransform(dpr,0,0,dpr,0,0)}).observe(scv);
 const padX=()=>Math.max(30,CW*.06),padY=()=>Math.max(30,CH*.08);
-const px=p=>[padX()+p[0]*(CW-2*padX()),padY()+p[1]*(CH-2*padY())];
+const V={s:1,tx:0,ty:0},VT={s:1,tx:0,ty:0};
+const bpx=p=>[padX()+p[0]*(CW-2*padX()),padY()+p[1]*(CH-2*padY())];
+const px=p=>{const b=bpx(p);return[b[0]*V.s+V.tx,b[1]*V.s+V.ty]};
+function clampView(v){v.s=Math.max(1,Math.min(14,v.s));v.tx=Math.min(0,Math.max(CW-CW*v.s,v.tx));v.ty=Math.min(0,Math.max(CH-CH*v.s,v.ty));return v}
+function zoomAt(mx,my,f,instant){const t=instant?V:VT,ns=Math.max(1,Math.min(14,t.s*f));t.tx=mx-(mx-t.tx)*(ns/t.s);t.ty=my-(my-t.ty)*(ns/t.s);t.s=ns;clampView(t);if(instant)Object.assign(VT,V)}
+function zoomToSet(set){if(!MP.data||!set||!set.size)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;set.forEach(i=>{const[b0,b1]=bpx(MP.data.P[i]);x0=Math.min(x0,b0);x1=Math.max(x1,b0);y0=Math.min(y0,b1);y1=Math.max(y1,b1)});
+  const s=Math.max(1,Math.min(6,Math.min(CW/((x1-x0)+90),CH/((y1-y0)+110))));VT.s=s;VT.tx=CW/2-(x0+x1)/2*s;VT.ty=CH/2-(y0+y1)/2*s+10;clampView(VT)}
+function resetView(){Object.assign(VT,{s:1,tx:0,ty:0})}
 function drawMap(now){const d=MP.data,p=MP.p;ctx.clearRect(0,0,CW,CH);const mx=at(d.mmax,p),gF=MP.genre?.set,foc=MP.focus;ctx.lineJoin='round';ctx.lineCap='round';
   d.labels.forEach(L=>{if(L.hull.length<3)return;const on=!MP.genre||MP.genre===L;ctx.beginPath();L.hull.forEach((q,k)=>{const[X,Y]=px(q);k?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.closePath();
     ctx.fillStyle=L.col;ctx.strokeStyle=L.col;ctx.globalAlpha=on?.16:.04;ctx.fill();ctx.lineWidth=28;ctx.globalAlpha=on?.12:.03;ctx.stroke()});
@@ -770,38 +813,36 @@ function drawMap(now){const d=MP.data,p=MP.p;ctx.clearRect(0,0,CW,CH);const mx=a
   ctx.globalAlpha=1;
   for(let i=0;i<d.names.length;i++){const age=(p-d.first[i])/1.3;if(age<0||age>1)continue;if((foc>=0&&i!==foc)||(gF&&!gF.has(i)))continue;const[X,Y]=px(d.P[i]);
     ctx.strokeStyle=`rgba(251,238,233,${((1-age)*.8).toFixed(2)})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(X,Y,reduced?7:4+16*age,0,7);ctx.stroke()}
-  let prev=null;for(let q=Math.max(0,p-20);q<=p;q+=.5){const c0=d.cen[Math.floor(q)],c1=d.cen[Math.min(d.M-1,Math.floor(q)+1)];if(!c0||!c1){prev=null;continue}const f=q-Math.floor(q),pt=px([c0[0]*(1-f)+c1[0]*f,c0[1]*(1-f)+c1[1]*f]);
-    if(prev){ctx.strokeStyle=`rgba(255,255,255,${(.08+.6*(1-(p-q)/20)).toFixed(2)})`;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(pt[0],pt[1]);ctx.stroke()}prev=pt}
   ctx.textAlign='center';
-  if(prev){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(prev[0],prev[1],5.5,0,7);ctx.fill();ctx.font='700 12px "Work Sans",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#2a0b16';ctx.strokeText('you',prev[0],prev[1]+20);ctx.fillText('you',prev[0],prev[1]+20)}
   MP.lb=[];const placed=[];const mix=mixAt(d,p);
-  d.labels.forEach(L=>{let[X,Y]=px([L.x,L.y]);ctx.font='700 15px "Work Sans",sans-serif';const w=ctx.measureText(L.g).width+14;
+  d.labels.forEach(L=>{let[X,Y]=px([L.x,L.y]);ctx.font='700 15px "Work Sans",sans-serif';const w=ctx.measureText(L.g).width+14;if(X<-w/3||X>CW+w/3||Y<-10||Y>CH+10)return;X=Math.max(w/2+4,Math.min(CW-w/2-4,X));Y=Math.max(18,Math.min(CH-12,Y));
     for(let t=0;t<6&&placed.some(([a,b,c])=>Math.abs(a-X)<(c+w)/2&&Math.abs(b-Y)<30);t++)Y+=30;placed.push([X,Y,w]);
     const on=!MP.genre||MP.genre===L;ctx.globalAlpha=on?1:.4;ctx.lineWidth=5;ctx.strokeStyle='#2a0b16';ctx.strokeText(L.g,X,Y);ctx.fillStyle='#fbeee9';ctx.fillText(L.g,X,Y);
     ctx.fillStyle=L.col;ctx.fillRect(X-w/2+6,Y+5,(w-12)*Math.max(.04,Math.min(1,mix[L.j]*2.5)),4);ctx.fillStyle='rgba(251,238,233,.25)';ctx.fillRect(X-w/2+6+(w-12)*Math.max(.04,Math.min(1,mix[L.j]*2.5)),Y+5,(w-12)*(1-Math.max(.04,Math.min(1,mix[L.j]*2.5))),4);
     MP.lb.push({L,x0:X-w/2,x1:X+w/2,y0:Y-17,y1:Y+11})});ctx.globalAlpha=1;
-  const tags=new Set(act.slice(-2).map(a=>a[0]));if(foc>=0)tags.add(foc);if(MP.hover>=0)tags.add(MP.hover);
+  const nLab=Math.min(24,2+Math.floor((V.s-1)*5)),tags=new Set(act.slice(-nLab).map(a=>a[0]));if(foc>=0)tags.add(foc);if(MP.hover>=0)tags.add(MP.hover);const used=[];
   ctx.font='600 12px "Work Sans",sans-serif';tags.forEach(i=>{const[X,Y]=px(d.P[i]);const v=at(d.S2[i],p)/mx,r=2.4+8.5*Math.sqrt(Math.min(1,Math.max(0,v)));
     if(i===foc||i===MP.hover){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,r+4,0,7);ctx.stroke()}
+    const tw=ctx.measureText(d.names[i]).width;if(i!==foc&&i!==MP.hover&&used.some(([a,b,w])=>Math.abs(a-X)<(w+tw)/2+4&&Math.abs(b-Y)<16))return;used.push([X,Y,tw]);
     ctx.lineWidth=4;ctx.strokeStyle='#2a0b16';ctx.strokeText(d.names[i],X,Y-r-7);ctx.fillStyle='#fbeee9';ctx.fillText(d.names[i],X,Y-r-7)})}
 function drawStrip(){const d=MP.data;sctx.clearRect(0,0,SW,SH);if(!d||!SW)return;const M=d.M,x=m=>8+m/(M-1||1)*(SW-16),top=18,bot=SH-18,h=bot-top;
   const curve=(arr,max,fill,stroke)=>{sctx.beginPath();sctx.moveTo(x(0),bot);for(let m=0;m<M;m++)sctx.lineTo(x(m),bot-h*Math.min(1,arr[m]/(max||1)));sctx.lineTo(x(M-1),bot);sctx.closePath();if(fill){sctx.fillStyle=fill;sctx.fill()}if(stroke){sctx.strokeStyle=stroke;sctx.lineWidth=2;sctx.stroke()}};
-  let label;if(MP.focus<0&&!MP.genre){label=(S.plays.length?'Listening time':'Songs you liked (not plays)')+' by cluster, month by month';const mxs=Math.max(...Array.from({length:M},(_,m)=>d.CS.reduce((a,c)=>a+c[m],0)))||1;
+  let label;if(MP.focus<0&&!MP.genre){label=(S.plays.length?'Listening time':'Songs you liked (not plays)')+' by genre, month by month';const mxs=Math.max(...Array.from({length:M},(_,m)=>d.CS.reduce((a,c)=>a+c[m],0)))||1;
     const base=new Float32Array(M);d.CS.forEach((c,j)=>{sctx.beginPath();for(let m=0;m<M;m++)sctx.lineTo(x(m),bot-h*(base[m]+c[m])/mxs);for(let m=M-1;m>=0;m--)sctx.lineTo(x(m),bot-h*base[m]/mxs);sctx.closePath();sctx.fillStyle=d.labels[j].col;sctx.globalAlpha=.85;sctx.fill();sctx.globalAlpha=1;for(let m=0;m<M;m++)base[m]+=c[m]})}
   else curve(d.tot,Math.max(...d.tot),'rgba(251,238,233,.18)',null);
   if(MP.focus>=0){const a=d.S2[MP.focus];curve(a,Math.max(...a),'rgba(255,208,58,.25)','#ffd03a');label='Following '+d.names[MP.focus]+' (scaled to their own peak)'}
-  else if(MP.genre){const share=new Float32Array(M);for(let m=0;m<M;m++){let s=0;MP.genre.set.forEach(i=>s+=d.S2[i][m]);share[m]=d.tot[m]?s/d.tot[m]:0}curve(share,Math.max(...share),'rgba(251,238,233,.12)',MP.genre.col);label=`Share in the ${MP.genre.g} cluster (scaled to its peak)`}
+  else if(MP.genre){const share=new Float32Array(M);for(let m=0;m<M;m++){let s=0;MP.genre.set.forEach(i=>s+=d.S2[i][m]);share[m]=d.tot[m]?s/d.tot[m]:0}curve(share,Math.max(...share),'rgba(251,238,233,.12)',MP.genre.col);label=`Share that was ${MP.genre.g} (scaled to its peak)`}
   sctx.font='600 12px "Work Sans",sans-serif';sctx.fillStyle='rgba(251,238,233,.8)';sctx.textAlign='left';sctx.fillText(label,8,12);
   sctx.textAlign='center';sctx.fillStyle='rgba(251,238,233,.6)';let lastX=-99;for(let m=0;m<M;m++){if((d.m0+m)%12)continue;const X=x(m);sctx.fillRect(X,bot,1,4);if(X-lastX>34){sctx.fillText(String(Math.floor((d.m0+m)/12)),X,SH-3);lastX=X}}
   const X=x(MP.p);sctx.fillStyle='#fff';sctx.fillRect(X-1,top-4,2,h+6);sctx.beginPath();sctx.arc(X,top-4,5,0,7);sctx.fill()}
 function mframe(now){requestAnimationFrame(mframe);const d=MP.data;if(!d||document.hidden||$('mapSec').hidden||!CW)return;const dt=Math.min(.1,(now-(MP.last||now))/1000);MP.last=now;
   if(MP.playing){MP.p=Math.min(d.M-1,MP.p+dt*3.2);if(MP.p>=d.M-1){MP.playing=false;$('play').textContent='Replay'}}
-  const mi=Math.round(MP.p);if(mi!==MP.mi){MP.mi=mi;updateSide()}drawMap(now);drawStrip()}
+  const mi=Math.round(MP.p);if(mi!==MP.mi){MP.mi=mi;updateSide()}const k=Math.min(1,dt*9);V.s+=(VT.s-V.s)*k;V.tx+=(VT.tx-V.tx)*k;V.ty+=(VT.ty-V.ty)*k;drawMap(now);drawStrip()}
 requestAnimationFrame(mframe);
 function nearest(e){const d=MP.data;if(!d)return-1;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,bd=196;d.P.forEach((p,k)=>{const[X,Y]=px(p);const dd=(X-x)**2+(Y-y)**2;if(dd<bd){bd=dd;b=k}});return b}
 cv.addEventListener('pointermove',e=>{if(!MP.data)return;const h=hitAt(e),tip=$('tip');const k=h.artist!==undefined?h.artist:-1;MP.hover=k;cv.style.cursor=h.cluster||k>=0?'pointer':'default';
-  if(k<0){if(h.cluster){const r0=cv.getBoundingClientRect();tip.replaceChildren();const bb=document.createElement('b');bb.textContent=h.cluster.g;tip.append(bb,document.createTextNode(h.cluster.set.size+' artists. Click to open the cluster.'));tip.hidden=false;tip.style.left=Math.max(6,Math.min(r0.width-250,e.clientX-r0.left+14))+'px';tip.style.top=Math.max(6,e.clientY-r0.top-70)+'px'}else tip.hidden=true;return}const d=MP.data,p=MP.p;
-  tip.replaceChildren();const b=document.createElement('b');b.textContent=d.names[k];tip.append(b,document.createTextNode(d.gen[d.names[k]].slice(0,4).join(', ')));const cc=document.createElement('div');cc.textContent='Cluster: '+d.labels[d.cl[k]].g;tip.append(cc);
+  if(k<0){if(h.cluster){const r0=cv.getBoundingClientRect();tip.replaceChildren();const bb=document.createElement('b');bb.textContent=h.cluster.g;tip.append(bb,document.createTextNode(h.cluster.set.size+' artists. Click to open this genre.'));tip.hidden=false;tip.style.left=Math.max(6,Math.min(r0.width-250,e.clientX-r0.left+14))+'px';tip.style.top=Math.max(6,e.clientY-r0.top-70)+'px'}else tip.hidden=true;return}const d=MP.data,p=MP.p;
+  tip.replaceChildren();const b=document.createElement('b');b.textContent=d.names[k];tip.append(b,document.createTextNode(d.gen[d.names[k]].slice(0,4).join(', ')));const cc=document.createElement('div');cc.textContent='Genre: '+d.labels[d.cl[k]].g;tip.append(cc);
   const l=document.createElement('div');l.textContent=unitAmt(d.raw[k].slice(Math.max(0,Math.round(p)-1),Math.round(p)+2).reduce((a,v)=>a+v,0))+' around '+mName(d.m0+Math.round(p));tip.append(l);
   const sr=document.createElement('div');sr.style.cssText='font-size:12px;opacity:.75';sr.textContent='Tags: '+SRCNAME[SRC.get(d.names[k])]+'. Click to follow.';tip.append(sr);
   const r=cv.getBoundingClientRect(),[X,Y]=px(d.P[k]);tip.hidden=false;tip.style.left=Math.max(6,Math.min(r.width-250,X+14))+'px';tip.style.top=Math.max(6,Y-84)+'px'});
@@ -813,10 +854,19 @@ function regionAt(x,y){const d=MP.data;if(!d)return null;let best=null,bd=Infini
     if(inside||edge<=16){const[cx,cy]=px([L.x,L.y]),dd=Math.hypot(x-cx,y-cy);if(dd<bd){bd=dd;best=L}}});return best}
 function hitAt(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,lb=(MP.lb||[]).find(b=>x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1);if(lb)return{cluster:lb.L};
   const d=MP.data;let k=-1,kd=49;d.P.forEach((p,i)=>{const[X,Y]=px(p),dd=(X-x)**2+(Y-y)**2;if(dd<kd){kd=dd;k=i}});if(k>=0)return{artist:k};const L=regionAt(x,y);return L?{cluster:L}:{}}
-function openCluster(L){MP.focus=-1;MP.genre=MP.genre===L?null:L;MP.open.all=true;updateSide();$('mapSide').scrollTop=0}
-cv.addEventListener('click',e=>{const d=MP.data;if(!d)return;const h=hitAt(e);
+function openCluster(L){MP.focus=-1;MP.genre=MP.genre===L?null:L;MP.open.all=true;updateSide();$('mapSide').scrollTop=0;if(MP.genre)zoomToSet(L.set);else resetView()}
+{const pts=new Map();let moved=0,pinch0=null;
+  cv.addEventListener('pointerdown',e=>{if(!MP.data)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),s:V.s}}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),dx=e.clientX-pr.x,dy=e.clientY-pr.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&pinch0){const[a,b]=[...pts.values()],r=cv.getBoundingClientRect(),dd=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pinch0.s*dd/pinch0.d/V.s,true);moved+=10;return}
+    moved+=Math.abs(dx)+Math.abs(dy);if(moved>5&&V.s>1){V.tx+=dx;V.ty+=dy;clampView(V);Object.assign(VT,V);cv.style.cursor='grabbing'}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;MP.dragged=moved>5};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(!MP.data||!(e.ctrlKey||e.metaKey)){if(MP.data&&!(e.ctrlKey||e.metaKey)){const n=$('zoomHint');n.hidden=false;clearTimeout(MP.zh);MP.zh=setTimeout(()=>{n.hidden=true},1400)}return}
+    e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004))},{passive:false});
+  $('zIn').onclick=()=>zoomAt(CW/2,CH/2,1.6);$('zOut').onclick=()=>zoomAt(CW/2,CH/2,1/1.6);$('zReset').onclick=resetView}
+cv.addEventListener('click',e=>{const d=MP.data;if(!d)return;if(MP.dragged){MP.dragged=false;return}const h=hitAt(e);
   if(h.cluster){openCluster(h.cluster);return}if(h.artist!==undefined){MP.genre=null;MP.focus=h.artist!==MP.focus?h.artist:-1;updateSide();$('mapSide').scrollTop=0;return}
-  MP.genre=null;MP.focus=-1;updateSide()});
+  MP.genre=null;MP.focus=-1;updateSide();resetView()});
 {let drag=false;const seek=e=>{const d=MP.data;if(!d)return;const r=scv.getBoundingClientRect();MP.p=Math.max(0,Math.min(d.M-1,(e.clientX-r.left-8)/(r.width-16)*(d.M-1)));MP.playing=false;$('play').textContent='Play'};
   scv.addEventListener('pointerdown',e=>{drag=true;scv.setPointerCapture(e.pointerId);seek(e)});scv.addEventListener('pointermove',e=>{if(drag)seek(e)});scv.addEventListener('pointerup',()=>{drag=false});
   scv.addEventListener('keydown',e=>{const d=MP.data;if(!d)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();MP.playing=false;$('play').textContent='Play';MP.p=Math.max(0,Math.min(d.M-1,Math.round(MP.p)+(e.key==='ArrowLeft'?-1:1)))}else if(e.key===' '){e.preventDefault();$('play').click()}})}
