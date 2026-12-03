@@ -226,7 +226,7 @@ footer{padding:28px max(5vw,16px);font-size:14px;opacity:.8}
     </div>
     <p class="note">Drag along the timeline to travel through time. Zoom with a pinch, Ctrl/⌘ + scroll, or the + and − buttons, and drag the map to pan. Click anywhere in a genre region (or its name in the mix on the right) to open it and list everyone in it; click a dot or an artist's name to follow them. Dots grow with how many songs by an artist you liked around that month (play counts only appear once you load your full streaming history), and a ripple marks the month you first liked them. The bar under each genre name shows its share right now.</p>
     <div class="row" id="tagRow" hidden><button class="btn" id="tagBtn" type="button"></button><span class="note" id="tagNote"></span></div>
-    <details class="note"><summary>How the map is made</summary><p>Each dot is an artist. Its position comes from its genre tags, which come from Spotify where it still supplies them, otherwise from MusicBrainz community tags gathered by the script, otherwise from Claude's suggestions if you asked for them (each dot's tooltip says which). Every artist becomes a list of its genres and the words inside them, and UMAP (Uniform Manifold Approximation and Projection, a method that squeezes many dimensions onto a flat map while keeping near neighbours near) places artists with overlapping tags close together. Regions are named genres. Each artist gets one from its tags: the most-voted tags count most, broad tags such as “electronic” or “rock” count less, and rock is split into indie or classic using the tags and the release years of the songs you liked. Tags can mislead, so you can set any artist’s genre yourself; your choice is used everywhere on the page and remembered in this browser. The axes have no units; only nearness means anything. The same data always gives the same layout.</p></details>
+    <details class="note"><summary>How the map is made</summary><p>Each dot is an artist. Its position comes from its genre tags, which come from Spotify where it still supplies them, otherwise from MusicBrainz community tags gathered by the script, otherwise from Claude's suggestions if you asked for them (each dot's tooltip says which). Every artist becomes a list of its genres and the words inside them, and UMAP (Uniform Manifold Approximation and Projection, a method that squeezes many dimensions onto a flat map while keeping near neighbours near) places artists with overlapping tags close together. Regions are named genres. Genres sit on a fixed map so related ones border each other: classical, ambient and electronic along the top; hip hop, R&B and jazz down the right; folk, country and classic rock down the left; indie and pop in the middle. Within each genre, artists with similar tags sit close together. Each artist gets one from its tags: the most-voted tags count most, broad tags such as “electronic” or “rock” count less, and rock is split into indie or classic using the tags and the release years of the songs you liked. Tags can mislead, so you can set any artist’s genre yourself; your choice is used everywhere on the page and remembered in this browser. The axes have no units; only nearness means anything. The same data always gives the same layout.</p></details>
   </div>
 </section>
 <div id="outA2"></div>
@@ -708,7 +708,8 @@ function mapInput(){const qk=t=>{const d=new Date(t);return d.getFullYear()*4+Ma
   const feats=names.map(n=>{const f=new Map();gen[n].forEach(g=>{f.set('g:'+g,1);g.split(/[\s-]+/).forEach(w=>{if(w.length>1&&!f.has('t:'+w))f.set('t:'+w,.5)})});const gi=gIdx(n);if(gi>=0)f.set('G:'+gi,2.5);f.forEach((_,k)=>{if(!vocab.has(k))vocab.set(k,vocab.size)});return f});
   const vecs=feats.map(f=>{const v=new Array(vocab.size).fill(0);f.forEach((w,k)=>{v[vocab.get(k)]=w});return v});
   let q0=Infinity,q1=-Infinity;names.forEach(n=>W.get(n).forEach((_,q)=>{if(q<q0)q0=q;if(q>q1)q1=q}));
-  return{names,vecs,gen,W,source,unmapped:missing.length,missing,q0,q1}}
+  const gdims=[...vocab].filter(([k])=>k.startsWith('G:')).map(([,i])=>i);
+  return{names,vecs,gen,W,source,unmapped:missing.length,missing,q0,q1,gdims}}
 const cosD=(a,b)=>{let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return x&&y?1-d/Math.sqrt(x*y):1};
 function hullOf(pts){const p=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
   for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of [...p].reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
@@ -727,12 +728,17 @@ async function mapBuild(key){const inp=mapInput();const msg=$('mapMsg');MP.missi
   /* island layout: each genre becomes a disc sized by its artist count, placed near where UMAP put it and pushed apart so none overlap;
      inside a disc, artists keep their UMAP direction from the genre's centre and spread evenly outwards */
   const ex=lin(E.map(e=>e[0])),ey=lin(E.map(e=>e[1])),grp=new Map();inp.names.forEach((nm,i)=>{const g=gIdx(nm);let a=grp.get(g);if(!a)grp.set(g,a=[]);a.push(i)});
-  const GR=[...grp].map(([g,ix])=>{const cx=ix.reduce((a,i)=>a+ex[i],0)/ix.length,cy=ix.reduce((a,i)=>a+ey[i],0)/ix.length;return{g,ix,x:cx,y:cy,x0:cx,y0:cy,r:.034*Math.sqrt(ix.length)}});
+  const GR=[...grp].map(([g,ix])=>{const cx=ix.reduce((a,i)=>a+ex[i],0)/ix.length,cy=ix.reduce((a,i)=>a+ey[i],0)/ix.length;return{g,ix,ux:cx,uy:cy,r:.034*Math.sqrt(ix.length)}});
+  /* fixed genre map so related genres always border each other: electronic sounds along the top, urban styles down the right,
+     roots styles down the left, indie and pop in the middle. Islands are then pushed apart so none overlap. */
+  const ANCH={9:[.07,.12],7:[.3,.08],6:[.56,.1],3:[.86,.22],2:[.88,.52],8:[.8,.86],11:[.58,.9],1:[.62,.48],0:[.36,.42],4:[.1,.48],10:[.08,.82],5:[.32,.76],12:[.36,.97],[-1]:[.97,.98]};
+  GR.forEach(G=>{const a=ANCH[G.g]||[G.ux,G.uy];G.x=G.x0=a[0];G.y=G.y0=a[1]});
   for(let it=0;it<400;it++){for(let a=0;a<GR.length;a++)for(let b=a+1;b<GR.length;b++){const A=GR[a],B=GR[b];let dx=B.x-A.x,dy=B.y-A.y,dd=Math.hypot(dx,dy);const min=A.r+B.r+.035;
       if(dd<min){if(dd<1e-6){dx=jit()-.5;dy=jit()-.5;dd=Math.hypot(dx,dy)}const push=(min-dd)/2/dd;A.x-=dx*push;A.y-=dy*push;B.x+=dx*push;B.y+=dy*push}}
-    GR.forEach(G=>{G.x+=(G.x0-G.x)*.01;G.y+=(G.y0-G.y)*.01})}
-  const P=new Array(inp.names.length);GR.forEach(G=>{const loc=G.ix.map(i=>[ex[i]-G.x0,ey[i]-G.y0,i]),ord=loc.map((v,k)=>[Math.hypot(v[0],v[1]),k]).sort((a,b)=>a[0]-b[0]);
-    ord.forEach(([,k],rk)=>{const[lx,ly,i]=loc[k],ang=Math.atan2(ly,lx)+(jit()-.5)*.25,rad=G.r*.9*Math.sqrt((rk+.5)/G.ix.length);P[i]=[G.x+Math.cos(ang)*rad,G.y+Math.sin(ang)*rad]})});
+    GR.forEach(G=>{G.x+=(G.x0-G.x)*.02;G.y+=(G.y0-G.y)*.02})}
+  const P=new Array(inp.names.length);GR.forEach(G=>{const loc=G.ix.map(i=>[ex[i]-G.ux,ey[i]-G.uy,i]),ord=loc.map((v,k)=>[Math.hypot(v[0],v[1]),k]).sort((a,b)=>a[0]-b[0]);
+    const angRank=new Map(loc.map((v,k)=>[k,Math.atan2(v[1],v[0])]).sort((a,b)=>a[1]-b[1]).map(([k],r)=>[k,r]));
+    ord.forEach(([,k],rk)=>{const i=loc[k][2],ang=2*Math.PI*(angRank.get(k)+.5)/G.ix.length+(jit()-.5)*.2,rad=G.r*.9*Math.sqrt((rk+.5)/G.ix.length);P[i]=[G.x+Math.cos(ang)*rad,G.y+Math.sin(ang)*rad]})});
   {const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.max(x1-x0,y1-y0)||1;
     P.forEach(p=>{p[0]=(p[0]-x0)/sc+(1-(x1-x0)/sc)/2;p[1]=(p[1]-y0)/sc+(1-(y1-y0)/sc)/2})}
   /* monthly series, smoothed so artists fade in and out instead of jumping */
@@ -756,7 +762,7 @@ async function mapBuild(key){const inp=mapInput();const msg=$('mapMsg');MP.missi
   const CS=labels.map(L=>{const a=new Float32Array(M);L.set.forEach(i=>{for(let m=0;m<M;m++)a[m]+=S2[i][m]});return a});
   MP.data={...inp,P,M,m0,S2,raw,tot,mmax,first,cen,labels,cl,CS};Object.assign(V,{s:1,tx:0,ty:0});Object.assign(VT,V);MP.focus=MP.pendingFocus?inp.names.indexOf(MP.pendingFocus):-1;MP.pendingFocus=null;MP.genre=null;MP.mi=-1;MP.p=reduced?M-1:0;msg.textContent='';
   const sc=new Map();inp.names.forEach(n=>{const k=SRC.get(n);sc.set(k,(sc.get(k)||0)+1)});
-  $('mapLede').innerHTML=(S.plays.length?'<b>This shows how much you listened, from your full streaming history.</b> ':'<b>This shows when you liked songs (your discoveries), not how often you played them.</b> ')+esc(`${inp.names.length} artists grouped into ${labels.length} genres. Each artist’s genre comes from its tags; click an artist to change it. Placed by genre tags (${[...sc].map(([k,v])=>v+' from '+SRCNAME[k].replace('suggested by Claude','Claude’s suggestions')).join(', ')}) and lit up by ${inp.source}.${inp.unmapped?` ${fmt(inp.unmapped)} artists have no tags and are left off.`:''}`);
+  $('mapLede').innerHTML=(S.plays.length?'<b>This shows how much you listened, from your full streaming history.</b> ':'<b>This shows when you liked songs (your discoveries), not how often you played them.</b> ')+esc(`${inp.names.length} artists grouped into ${labels.length} genres. Related genres sit near each other. Each artist’s genre comes from its tags; click an artist to change it. Placed by genre tags (${[...sc].map(([k,v])=>v+' from '+SRCNAME[k].replace('suggested by Claude','Claude’s suggestions')).join(', ')}) and lit up by ${inp.source}.${inp.unmapped?` ${fmt(inp.unmapped)} artists have no tags and are left off.`:''}`);
   updateSide();if(!reduced){MP.playing=true;$('play').textContent='Pause'}}
 function mapShow(){const sec=$('mapSec');sec.hidden=false;updateTagRow();const key=(S.plays.length)+'|'+(S.live?.fetched_at||'')+'|'+S.demo+'|'+Object.keys(S.cg).length+'|'+JSON.stringify(S.gover||{})+'|'+Object.keys(S.cgen||{}).length;if(MP.key!==key){MP.key=key;MP.data=null;MP.playing=false;$('play').textContent='Play';mapBuild(key)}}
 const qName=q=>Math.floor(q/4)+' Q'+(q%4+1);
@@ -820,10 +826,10 @@ function drawMap(now){const d=MP.data,p=MP.p;ctx.clearRect(0,0,CW,CH);const mx=a
     const on=!MP.genre||MP.genre===L;ctx.globalAlpha=on?1:.4;ctx.lineWidth=5;ctx.strokeStyle='#2a0b16';ctx.strokeText(L.g,X,Y);ctx.fillStyle='#fbeee9';ctx.fillText(L.g,X,Y);
     ctx.fillStyle=L.col;ctx.fillRect(X-w/2+6,Y+5,(w-12)*Math.max(.04,Math.min(1,mix[L.j]*2.5)),4);ctx.fillStyle='rgba(251,238,233,.25)';ctx.fillRect(X-w/2+6+(w-12)*Math.max(.04,Math.min(1,mix[L.j]*2.5)),Y+5,(w-12)*(1-Math.max(.04,Math.min(1,mix[L.j]*2.5))),4);
     MP.lb.push({L,x0:X-w/2,x1:X+w/2,y0:Y-17,y1:Y+11})});ctx.globalAlpha=1;
-  const nLab=Math.min(24,2+Math.floor((V.s-1)*5)),tags=new Set(act.slice(-nLab).map(a=>a[0]));if(foc>=0)tags.add(foc);if(MP.hover>=0)tags.add(MP.hover);const used=[];
+  const nLab=Math.min(24,2+Math.floor((V.s-1)*5)),tags=new Set(act.slice(-nLab).map(a=>a[0]));if(foc>=0)tags.add(foc);if(MP.hover>=0)tags.add(MP.hover);const used=placed.map(([x,y,w])=>[x,y,w]);
   ctx.font='600 12px "Work Sans",sans-serif';tags.forEach(i=>{const[X,Y]=px(d.P[i]);const v=at(d.S2[i],p)/mx,r=2.4+8.5*Math.sqrt(Math.min(1,Math.max(0,v)));
     if(i===foc||i===MP.hover){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,r+4,0,7);ctx.stroke()}
-    const tw=ctx.measureText(d.names[i]).width;if(i!==foc&&i!==MP.hover&&used.some(([a,b,w])=>Math.abs(a-X)<(w+tw)/2+4&&Math.abs(b-Y)<16))return;used.push([X,Y,tw]);
+    const tw=ctx.measureText(d.names[i]).width,ly=Y-r-7;if(i!==foc&&i!==MP.hover&&used.some(([a,b,w])=>Math.abs(a-X)<(w+tw)/2+4&&Math.abs(b-ly)<18))return;used.push([X,ly,tw]);
     ctx.lineWidth=4;ctx.strokeStyle='#2a0b16';ctx.strokeText(d.names[i],X,Y-r-7);ctx.fillStyle='#fbeee9';ctx.fillText(d.names[i],X,Y-r-7)})}
 function drawStrip(){const d=MP.data;sctx.clearRect(0,0,SW,SH);if(!d||!SW)return;const M=d.M,x=m=>8+m/(M-1||1)*(SW-16),top=18,bot=SH-18,h=bot-top;
   const curve=(arr,max,fill,stroke)=>{sctx.beginPath();sctx.moveTo(x(0),bot);for(let m=0;m<M;m++)sctx.lineTo(x(m),bot-h*Math.min(1,arr[m]/(max||1)));sctx.lineTo(x(M-1),bot);sctx.closePath();if(fill){sctx.fillStyle=fill;sctx.fill()}if(stroke){sctx.strokeStyle=stroke;sctx.lineWidth=2;sctx.stroke()}};
