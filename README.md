@@ -1,15 +1,15 @@
-[README.md](https://github.com/user-attachments/files/35777023/README.md)
 # Listening Rewind
 
 A Spotify Wrapped–style recap built from your own Spotify data, covering every year since you joined rather than just the last one. It shows:
 
 - **Top artists and top songs** for the last 4 weeks, 6 months and year
-- **Your past 12 months:** the artists you liked most, how many of their songs you liked, and who was new to you
-- **Every artist you have liked:** search, sort, filter by year or genre, and open any artist to see every song of theirs you liked and when
-- **How your taste moved:** a map of your artists grouped into named genre clusters, which you can play through month by month
+- **Your year:** for the past 12 months or any year since you joined, the artists you liked most, how many of their songs you liked, who was new to you, and the albums you went deepest on
+- **Lost favourites:** artists you loved who have gone quiet, with when you liked them most and when you last did
+- **Every artist you have liked:** search artists or songs, sort, filter by year or genre, and open any artist to see every song of theirs you liked and when
+- **How your taste moved:** a zoomable map of your artists grouped into named genres (indie & alternative, R&B & soul, folk, classic rock and more), played back month by month from when you liked their songs. Genres come from MusicBrainz tags, and you can change any artist's genre yourself
 - **Inside your likes:** artist rankings by year, old songs versus new releases, and genres over time
 
-Everything is calculated in your browser. Your listening data is never uploaded anywhere by the page.
+Everything is calculated in your browser. Your listening data is never uploaded anywhere by the page. The page remembers your data in your own browser so you only load it once; the **Forget my data** button removes it.
 
 ---
 
@@ -101,7 +101,7 @@ Either:
 
 Then drag `spotify_data.json` onto the drop area, or click it to choose the file.
 
-To look around before setting anything up, click **Preview with made-up data**.
+To look around before setting anything up, click **Preview with made-up data**, or drop in `example_spotify_data.json` from this repository. That file is small, made-up data in exactly the format the script produces, so it also shows what your own `spotify_data.json` will contain.
 
 The page needs an internet connection the first time it loads, for its fonts and the map library.
 
