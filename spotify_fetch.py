@@ -15,6 +15,10 @@ Run:
 A browser tab asks you to approve read-only access. The script then writes
 spotify_data.json in the current folder. Drop that file onto the page.
 
+By default the script looks up genres for your 600 most-liked artists (about 11
+minutes). To look up every artist, add --mb-max all (about a second per artist):
+  python3 spotify_fetch.py YOUR_CLIENT_ID --mb-max all
+
 Later, when your full streaming-history export arrives, run it again with the
 unzipped export folder so the taste map can place those artists too:
   python3 spotify_fetch.py YOUR_CLIENT_ID --history "path/to/Spotify Extended Streaming History"
@@ -228,6 +232,13 @@ def main():
         if i + 1 >= len(args):
             sys.exit("--history needs the path to your unzipped export folder.")
         history = args[i + 1]
+        del args[i:i + 2]
+    global MB_MAX
+    if "--mb-max" in args:
+        i = args.index("--mb-max")
+        if i + 1 >= len(args):
+            sys.exit("--mb-max needs a number, or 'all'.")
+        MB_MAX = 10 ** 9 if args[i + 1].lower() == "all" else int(args[i + 1])
         del args[i:i + 2]
     args = [a for a in args if a != "--no-musicbrainz"]
     client_id = (args[0] if args else os.environ.get("SPOTIFY_CLIENT_ID") or
